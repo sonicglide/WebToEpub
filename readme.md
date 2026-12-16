@@ -12,15 +12,15 @@ Open WebToEpub from Firefox's extensions menu, review the chapter selection, and
 
 ## Installation
 
-Download **WebToEpub-Firefox.xpi** from the **Assets** section of the [latest developer build](https://github.com/sonicglide/WebToEpub/releases/tag/developer-build). GitHub Actions updates this pre-release from the `ExperimentalTabMode` branch. The XPI is unsigned and intended for temporary testing.
+Download **WebToEpub-Firefox.zip** from the **Assets** section of the [latest developer build](https://github.com/sonicglide/WebToEpub/releases/tag/developer-build). GitHub Actions updates this pre-release from the `ExperimentalTabMode` branch. The ZIP contains the unsigned Firefox add-on for temporary testing.
 
 ### Firefox Desktop
 
 Requires Firefox 140 or newer.
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Select **Load Temporary Add-on** and open the downloaded XPI.
-3. Load the XPI again after restarting Firefox if you want to continue testing.
+2. Select **Load Temporary Add-on** and open the downloaded ZIP directly without extracting it.
+3. Load the ZIP again after restarting Firefox if you want to continue testing.
 
 ![Loading a temporary add-on in Firefox](doc/FirefoxLoadFromSource.png)
 
@@ -31,10 +31,10 @@ Requires Firefox 142 or newer. This procedure uses a computer and a USB data cab
 1. Install [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and a current Node.js version on the computer. Make sure `adb` and `npx` are on your path.
 2. Enable **USB debugging** in Android's developer options and **Remote debugging via USB** in Firefox's advanced settings.
 3. Connect the phone, unlock it, and approve the computer's debugging prompt.
-4. From the directory containing the XPI, extract it to a new folder and run the commands below. If multiple devices are connected, replace `$(adb -d get-serialno)` with the intended device serial from `adb devices`.
+4. From the directory containing the ZIP, extract it to a new folder and run the commands below. If multiple devices are connected, replace `$(adb -d get-serialno)` with the intended device serial from `adb devices`.
 
    ```sh
-   unzip WebToEpub-Firefox.xpi -d webtoepub-test
+   unzip WebToEpub-Firefox.zip -d webtoepub-test
    adb devices
    npx web-ext@10.10.0 run --target=firefox-android --android-device="$(adb -d get-serialno)" --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
    ```

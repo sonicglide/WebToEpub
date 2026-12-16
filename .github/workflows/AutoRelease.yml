@@ -36,11 +36,12 @@ jobs:
             (.browser_specific_settings.gecko_android | has("id") | not)
           '
           mkdir release
-          cp "$package" release/WebToEpub-Firefox.xpi
+          # Use a ZIP extension so Firefox downloads the unsigned add-on as a file.
+          cp "$package" release/WebToEpub-Firefox.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: firefox-xpi
-          path: release/WebToEpub-Firefox.xpi
+          name: firefox-zip
+          path: release/WebToEpub-Firefox.zip
           if-no-files-found: error
 
   publish:
@@ -51,7 +52,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: firefox-xpi
+          name: firefox-zip
       - name: Publish latest Firefox developer build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,11 +64,11 @@ jobs:
             exit 0
           fi
 
-          checksum=$(sha256sum WebToEpub-Firefox.xpi | cut -d ' ' -f 1)
+          checksum=$(sha256sum WebToEpub-Firefox.zip | cut -d ' ' -f 1)
           cat > release-notes.md <<EOF_NOTES
           Unsigned Firefox development build of this fork from [commit ${GITHUB_SHA:0:8}](https://github.com/$GH_REPO/commit/$GITHUB_SHA).
 
-          Download **WebToEpub-Firefox.xpi** from Assets. The [installation guide](https://github.com/$GH_REPO/blob/$GITHUB_SHA/readme.md#installation) covers temporary installation on Firefox Desktop and Firefox for Android over USB.
+          Download **WebToEpub-Firefox.zip** from Assets. On desktop, select the ZIP directly in **Load Temporary Add-on**. The [installation guide](https://github.com/$GH_REPO/blob/$GITHUB_SHA/readme.md#installation) covers temporary installation on Firefox Desktop and Firefox for Android over USB.
 
           This build includes Literotica series detection and joins all pages of each chapter or standalone story into one EPUB chapter.
 
@@ -75,12 +76,12 @@ jobs:
           EOF_NOTES
 
           if gh release view developer-build --json tagName > /dev/null; then
-            gh release upload developer-build WebToEpub-Firefox.xpi --clobber
+            gh release upload developer-build WebToEpub-Firefox.zip --clobber
             gh api "repos/$GH_REPO/git/refs/tags/developer-build" --method PATCH \
               -f sha="$GITHUB_SHA" -F force=true > /dev/null
             gh release edit developer-build --prerelease --title "Latest Firefox developer build" \
               --notes-file release-notes.md
           else
-            gh release create developer-build WebToEpub-Firefox.xpi --target "$GITHUB_SHA" \
+            gh release create developer-build WebToEpub-Firefox.zip --target "$GITHUB_SHA" \
               --prerelease --title "Latest Firefox developer build" --notes-file release-notes.md
           fi
