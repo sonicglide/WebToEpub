@@ -4,23 +4,6 @@ on:
   issues:
     types: [opened]
 
-# ──────────────────────────────────────────────────────────────
-# TESTING CONFIG
-# Set these to test on a fork while searching upstream data.
-# When running on the upstream repo itself, these are not needed
-# since context.repo already points to the right place.
-#
-# To test:
-#   1. Push this workflow to your fork
-#   2. Open an issue on your fork (e.g. "Please add site https://wuxiaworld.com")
-#   3. The bot will search dteviot/WebToEpub for data, but comment on YOUR fork's issue
-#
-# Before PR to upstream: set both to '' (empty) or remove the env block entirely
-# ──────────────────────────────────────────────────────────────
-env:
-  UPSTREAM_OWNER: 'dteviot'
-  UPSTREAM_REPO: 'WebToEpub'
-
 permissions:
   issues: write
   contents: read
@@ -43,10 +26,10 @@ jobs:
             const issueBody = issue.body || '';
             const issueNumber = issue.number;
 
-            // Search repo: use UPSTREAM env vars if set, otherwise current repo
+            // Check issues and releases in the current repository.
             // This allows testing on a fork while searching upstream data
-            const searchOwner = process.env.UPSTREAM_OWNER || context.repo.owner;
-            const searchRepo = process.env.UPSTREAM_REPO || context.repo.repo;
+            const searchOwner = context.repo.owner;
+            const searchRepo = context.repo.repo;
 
             // Comment repo: always the current repo (where the issue was opened)
             const commentOwner = context.repo.owner;
@@ -470,8 +453,7 @@ jobs:
               commentSections.join('\n\n---\n\n') +
               `\n\n---\n\n` +
               `> 💡 If your issue involves a parser that may have been fixed, ` +
-              `please try the [latest developer build](${devBuildUrl}) before ` +
-              `waiting for the next webstore update.\n\n` +
+              `please try the [latest developer build](${devBuildUrl}) and check whether it still occurs.\n\n` +
               `*This is an automated check and may not be 100% accurate. ` +
               `\nIf this doesn't apply to your issue, please disregard this message.*`;
 
