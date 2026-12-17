@@ -5,6 +5,10 @@ This fork of [WebToEpub by David Teviotdale and contributors](https://github.com
 > [!NOTE]
 > **AI-assisted development.** Most of the changes in this fork were developed with OpenAI Codex under sonicglide’s direction. This build may contain bugs. If this build does not work for you, use the [original WebToEpub project](https://github.com/dteviot/WebToEpub) or try [another WebToEpub fork](https://github.com/dteviot/WebToEpub/forks).
 
+## Supported Sites
+
+See the [Supported Sites list maintained by the original WebToEpub project](https://github.com/dteviot/WebToEpub#supported-sites) for the latest upstream information. This fork includes the site parsers from the upstream version it is based on, plus the [Literotica fixes described below](#literotica). New or updated upstream parsers may or may not be merged into this fork. If a change is merged, it becomes available in the next published build.
+
 ## Literotica
 
 This fork fixes WebToEpub’s Literotica parser so it can detect series and export multi-page chapters and standalone stories in full.
@@ -14,10 +18,6 @@ This fork fixes WebToEpub’s Literotica parser so it can detect series and expo
 - A standalone story exports as one EPUB chapter, including all its pages even when you start on a later page.
 
 Open WebToEpub from Firefox's extensions menu, review the chapter selection, and select **Pack EPUB**. Firefox saves the resulting file through its download manager. The source pages must be reachable to complete the export.
-
-## Supported Sites
-
-See the [Supported Sites list maintained by the original WebToEpub project](https://github.com/dteviot/WebToEpub#supported-sites) for the latest upstream information. This fork includes the site parsers from the upstream version it is based on, plus the Literotica fixes described above. New or updated upstream parsers may or may not be merged into this fork. If a change is merged, it becomes available in the next published build.
 
 ## Installation
 
