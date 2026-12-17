@@ -250,6 +250,7 @@ When creating a new parser, follow these required steps:
 
 ## 6. Coding Standards & Repository Conventions
 
+- **README reminder for this fork**: When a change affects features, supported sites, installation, or usage, remind the maintainer to update `readme.md` or point out the relevant README update if it was included in the change.
 - **AI Header Comment**: When creating a new parser file, the AI must add a comment at the very beginning of the file in the format `// Ai generated + <Ai model>` (e.g. `// Ai generated Gemini 3.8 Flash`).
 - **No Unit Tests Created by AI for Parsers**: AI agents must **never** create unit test files (e.g. `unitTest/Utest*Parser.js`) or test fixture files in `testdata/` for parsers.
 - **Strict Mode**: Every JavaScript file must start with `"use strict";`.
