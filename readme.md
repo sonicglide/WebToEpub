@@ -116,12 +116,6 @@ Use Node.js 18.20.8 to reproduce the current packaging workflow. `npm run lint` 
 
 Report fork-specific issues in [sonicglide/WebToEpub](https://github.com/sonicglide/WebToEpub/issues).
 
-## Upstream updates
-
-The [Propose upstream updates workflow](https://github.com/sonicglide/WebToEpub/actions/workflows/UpstreamProposal.yml) checks the original project's `ExperimentalTabMode` branch on Mondays at 07:23 UTC. You can also start it from the Actions tab. When there are new upstream commits and they merge cleanly, the workflow opens or updates a draft pull request in this fork and runs the build and ESLint on the proposed changes. Merge the proposal manually after review.
-
-Creating draft proposals requires **Allow GitHub Actions to create and approve pull requests** in the fork's **Settings → Actions → General → Workflow permissions**. The workflow uses this permission to create proposals. Merge conflicts and changes to workflow files are reported in the workflow run summary for manual review.
-
 ### Credits
 
 <details>
