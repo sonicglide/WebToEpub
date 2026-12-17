@@ -17,7 +17,7 @@ Open WebToEpub from Firefox's extensions menu, review the chapter selection, and
 
 ## Supported Sites
 
-See the [Supported Sites list maintained by the original WebToEpub project](https://github.com/dteviot/WebToEpub#supported-sites) for the latest upstream information. This fork includes the site parsers from the upstream version it is based on, plus the Literotica fixes described above. New or updated upstream parsers become available in this fork once they are merged and a new build is published.
+See the [Supported Sites list maintained by the original WebToEpub project](https://github.com/dteviot/WebToEpub#supported-sites) for the latest upstream information. This fork includes the site parsers from the upstream version it is based on, plus the Literotica fixes described above. New or updated upstream parsers may or may not be merged into this fork. If a change is merged, it becomes available in the next published build.
 
 ## Installation
 
