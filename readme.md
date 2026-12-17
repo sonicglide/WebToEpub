@@ -16,32 +16,57 @@ Download **WebToEpub-Firefox.zip** from the **Assets** section of the [latest de
 
 ### Firefox Desktop
 
-Requires Firefox 140 or newer.
+Use Firefox 140 or newer on Linux, Windows, or macOS. The same ZIP and steps apply on all three platforms.
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Select **Load Temporary Add-on** and open the downloaded ZIP directly without extracting it.
-3. Load the ZIP again after restarting Firefox if you want to continue testing.
+3. Open the story or chapter in a Firefox tab, then launch WebToEpub from the extensions menu.
+4. Load the ZIP again after restarting Firefox if you want to continue testing.
 
 ![Loading a temporary add-on in Firefox](doc/FirefoxLoadFromSource.png)
 
 ### Firefox for Android
 
-Requires Firefox 142 or newer. This procedure uses a computer and a USB data cable.
+Use Firefox 142 or newer on the phone. The temporary installation uses a computer and a USB data cable.
 
-1. Install [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and a current Node.js version on the computer. Make sure `adb` and `npx` are on your path.
-2. Enable **USB debugging** in Android's developer options and **Remote debugging via USB** in Firefox's advanced settings.
-3. Connect the phone, unlock it, and approve the computer's debugging prompt.
-4. From the directory containing the ZIP, extract it to a new folder and run the commands below. If multiple devices are connected, replace `$(adb -d get-serialno)` with the intended device serial from `adb devices`.
+#### Set up the computer
 
-   ```sh
-   unzip WebToEpub-Firefox.zip -d webtoepub-test
-   adb devices
-   npx web-ext@10.10.0 run --target=firefox-android --android-device="$(adb -d get-serialno)" --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
-   ```
+Install a current [Node.js LTS release](https://nodejs.org/en/download) for `npx`. For `adb`, use one of the options below or download [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) for your operating system and add the extracted `platform-tools` directory to your PATH.
 
-5. Accept the Firefox debugging prompt if shown. Keep the terminal open while testing and press Ctrl+C when finished.
+| Computer | Platform-Tools setup |
+| --- | --- |
+| Fedora | Run `sudo dnf install android-tools unzip`. |
+| Debian or Ubuntu | Run `sudo apt install adb unzip`. On Ubuntu, see the [Android device setup guide](https://developer.android.com/studio/run/device#setting-up) if `adb` reports a USB permissions error. |
+| Arch Linux | Run `sudo pacman -S android-tools unzip`. |
+| Other Linux distributions | Install `adb` and `unzip` with your distribution's package manager or use Google's Platform-Tools download for `adb`. |
+| macOS | If you use Homebrew, run `brew install --cask android-platform-tools`. Otherwise, use Google's macOS download. |
+| Windows | Use Google's Windows download. If Windows does not recognize the phone, check whether you need an [OEM USB driver](https://developer.android.com/studio/run/oem-usb). |
 
-A permanent installation in regular Firefox requires a Mozilla-signed build.
+#### Connect the phone
+
+1. Enable **USB debugging** in Android's developer options and **Remote debugging via USB** in Firefox's advanced settings.
+2. Connect and unlock the phone, approve the computer's debugging prompt, then run `adb devices`. Continue when the device shows the status `device`. If it shows `unauthorized`, check the phone for the prompt and run the command again.
+3. Note the serial number next to `device`. If multiple devices are connected, use the serial for the phone you want to test.
+
+#### Load the add-on over USB
+
+Open a terminal in the folder containing **WebToEpub-Firefox.zip**. Use a fresh extraction folder for a new build, and replace `YOUR_DEVICE_SERIAL` with the serial from `adb devices`. The package name `org.mozilla.firefox` selects the regular Firefox app on Android.
+
+**Linux and macOS**
+
+```sh
+unzip WebToEpub-Firefox.zip -d webtoepub-test
+npx web-ext@10.10.0 run --target=firefox-android --android-device=YOUR_DEVICE_SERIAL --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
+```
+
+**Windows PowerShell**
+
+```powershell
+Expand-Archive -LiteralPath 'WebToEpub-Firefox.zip' -DestinationPath 'webtoepub-test'
+npx.cmd web-ext@10.10.0 run --target=firefox-android --android-device=YOUR_DEVICE_SERIAL --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
+```
+
+Accept the Firefox debugging prompt if shown. Keep the terminal open while testing, then press Ctrl+C when finished. To test the same build again after restarting Firefox, rerun the `web-ext run` command with the existing extracted folder. A permanent installation in regular Firefox requires a Mozilla-signed build.
 
 ## Build and test locally
 
