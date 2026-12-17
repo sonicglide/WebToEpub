@@ -46,27 +46,52 @@ Install a current [Node.js LTS release](https://nodejs.org/en/download) for `npx
 
 1. Enable **USB debugging** in Android's developer options and **Remote debugging via USB** in Firefox's advanced settings.
 2. Connect and unlock the phone, approve the computer's debugging prompt, then run `adb devices`. Continue when the device shows the status `device`. If it shows `unauthorized`, check the phone for the prompt and run the command again.
-3. Note the serial number next to `device`. If multiple devices are connected, use the serial for the phone you want to test.
+3. Keep only the phone you want to test connected over USB. The commands below use `adb -d get-serialno` to select that phone automatically. If two phones are connected over USB, disconnect the other one and try again.
 
-#### Load the add-on over USB
+#### Extract the ZIP once
 
-Open a terminal in the folder containing **WebToEpub-Firefox.zip**. Use a fresh extraction folder for a new build, and replace `YOUR_DEVICE_SERIAL` with the serial from `adb devices`. The package name `org.mozilla.firefox` selects the regular Firefox app on Android.
+Open a terminal in the folder containing **WebToEpub-Firefox.zip**. Use the command for your computer.
 
 **Linux and macOS**
 
 ```sh
 unzip WebToEpub-Firefox.zip -d webtoepub-test
-npx web-ext@10.10.0 run --target=firefox-android --android-device=YOUR_DEVICE_SERIAL --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
 ```
 
 **Windows PowerShell**
 
 ```powershell
 Expand-Archive -LiteralPath 'WebToEpub-Firefox.zip' -DestinationPath 'webtoepub-test'
-npx.cmd web-ext@10.10.0 run --target=firefox-android --android-device=YOUR_DEVICE_SERIAL --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
 ```
 
-Accept the Firefox debugging prompt if shown. Keep the terminal open while testing, then press Ctrl+C when finished. To test the same build again after restarting Firefox, rerun the `web-ext run` command with the existing extracted folder. A permanent installation in regular Firefox requires a Mozilla-signed build.
+This creates the `webtoepub-test` folder next to the ZIP. Keep that folder if you want to test the same download again. If you download a newer ZIP, rename the old folder to something like `webtoepub-test-old` before extracting the new ZIP. This keeps files from different builds from mixing.
+
+#### Start the temporary add-on over USB
+
+Run the block for your computer from the same directory. The package name `org.mozilla.firefox` selects the regular Firefox app on Android.
+
+**Linux and macOS**
+
+```sh
+if device_serial=$(adb -d get-serialno) && [ -n "$device_serial" ] && [ "$device_serial" != unknown ]; then
+    npx web-ext@10.10.0 run --target=firefox-android --android-device="$device_serial" --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
+else
+    printf '%s\n' 'Connect and authorize one Android phone over USB, then try again.'
+fi
+```
+
+**Windows PowerShell**
+
+```powershell
+$deviceSerial = adb -d get-serialno
+if ($LASTEXITCODE -eq 0 -and $deviceSerial -and $deviceSerial -ne 'unknown') {
+    npx.cmd web-ext@10.10.0 run --target=firefox-android --android-device="$deviceSerial" --firefox-apk=org.mozilla.firefox --source-dir=webtoepub-test
+} else {
+    Write-Host 'Connect and authorize one Android phone over USB, then try again.'
+}
+```
+
+Accept the Firefox debugging prompt if shown. Keep the terminal open while testing and press Ctrl+C when finished. To test the same download again after restarting Firefox, run only the start block. A permanent installation in regular Firefox requires a Mozilla-signed build.
 
 ## Build and test locally
 
