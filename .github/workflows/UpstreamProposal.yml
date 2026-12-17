@@ -1,0 +1,107 @@
+name: Propose upstream updates
+
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-proposal
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.repository == 'sonicglide/WebToEpub' && github.ref == 'refs/heads/ExperimentalTabMode'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      candidate: ${{ steps.proposal.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare and propose
+        id: proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          base=ExperimentalTabMode
+          branch=automation/upstream-sync
+          git fetch origin "refs/heads/$base"
+          git switch --detach FETCH_HEAD
+          git fetch https://github.com/dteviot/WebToEpub.git "refs/heads/$base"
+          upstream=$(git rev-parse FETCH_HEAD)
+          if git merge-base --is-ancestor "$upstream" HEAD; then
+            echo "The fork already contains the current upstream branch." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          existing=$(gh pr list --state open --base "$base" --head "$branch" --json number --jq '.[0].number // empty')
+          previous=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          if [[ -n "$existing" && -n "$previous" ]] && git merge-base --is-ancestor "$upstream" "$previous"; then
+            echo "The open proposal #$existing already includes this upstream revision." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          commits=$(git log --format='%h %s' "HEAD..$upstream")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git merge --no-ff --no-commit "$upstream"; then
+            {
+              echo 'Upstream changes need a manual merge. Conflicting files:'
+              echo '~~~'
+              git diff --name-only --diff-filter=U
+              echo '~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          if ! git diff --cached --quiet -- .github/workflows; then
+            echo "Upstream changes GitHub Actions workflows. Review these changes manually." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git commit -m 'Merge upstream WebToEpub changes for review'
+
+          {
+            echo "Proposed update from [dteviot/WebToEpub](https://github.com/dteviot/WebToEpub/commit/$upstream)."
+            echo
+            echo "### Upstream commits"
+            echo '~~~text'
+            printf '%s\n' "$commits"
+            echo '~~~'
+            echo
+            echo "See the Files changed tab for the affected files and the [workflow run](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID) for the build and ESLint results."
+            echo
+            echo "Review changes to the Literotica parser and update the README if user-facing behavior changes. Live website exports require a separate check."
+          } > proposal.md
+
+          git push --force-with-lease="refs/heads/$branch:$previous" origin "HEAD:refs/heads/$branch"
+          if [[ -n "$existing" ]]; then
+            gh pr edit "$existing" --body-file proposal.md
+          else
+            gh pr create --draft --base "$base" --head "$branch" \
+              --title 'Review upstream WebToEpub updates' --body-file proposal.md
+          fi
+          echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  validate:
+    needs: propose
+    if: needs.propose.outputs.candidate != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.propose.outputs.candidate }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18.20.8'
+      - run: npm install
+      - run: npm run lint
