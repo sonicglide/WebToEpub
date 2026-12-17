@@ -15,6 +15,10 @@ This fork fixes WebToEpub’s Literotica parser so it can detect series and expo
 
 Open WebToEpub from Firefox's extensions menu, review the chapter selection, and select **Pack EPUB**. Firefox saves the resulting file through its download manager. The source pages must be reachable to complete the export.
 
+## Supported Sites
+
+See the [Supported Sites list maintained by the original WebToEpub project](https://github.com/dteviot/WebToEpub#supported-sites) for the latest upstream information. This fork includes the site parsers from the upstream version it is based on, plus the Literotica fixes described above. New or updated upstream parsers become available in this fork once they are merged and a new build is published.
+
 ## Installation
 
 Download **WebToEpub-Firefox.zip** from the **Assets** section of the [latest developer build](https://github.com/sonicglide/WebToEpub/releases/tag/developer-build). GitHub Actions updates this pre-release from the `ExperimentalTabMode` branch. The ZIP contains the unsigned Firefox add-on for temporary testing.
