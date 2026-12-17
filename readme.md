@@ -3,7 +3,7 @@
 This fork of [WebToEpub by David Teviotdale and contributors](https://github.com/dteviot/WebToEpub) converts web novels and other supported web pages into local EPUB files. It retains the original site parsers, including those for Baka-Tsuki, Archive of Our Own, and Royal Road. Site compatibility can change as websites update.
 
 > [!NOTE]
-> **AI-assisted development.** Most of the changes in this fork were developed with OpenAI Codex under sonicglide’s direction. This build may contain bugs. If it does not work for you, use the [original WebToEpub project](https://github.com/dteviot/WebToEpub).
+> **AI-assisted development.** Most of the changes in this fork were developed with OpenAI Codex under sonicglide’s direction. This build may contain bugs. If this build does not work for you, use the [original WebToEpub project](https://github.com/dteviot/WebToEpub) or try [another WebToEpub fork](https://github.com/dteviot/WebToEpub/forks).
 
 ## Literotica
 
