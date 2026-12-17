@@ -7,6 +7,8 @@ This fork of [WebToEpub by David Teviotdale and contributors](https://github.com
 
 ## Literotica
 
+This fork fixes WebToEpub’s Literotica parser so it can detect series and export multi-page chapters and standalone stories in full.
+
 - Open a series listing or any page of a chapter to discover the series and its chapters automatically.
 - Each chapter appears once in the EPUB. When the source spans multiple web pages, WebToEpub combines them in reading order.
 - A standalone story exports as one EPUB chapter, including all its pages even when you start on a later page.
