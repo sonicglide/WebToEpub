@@ -204,6 +204,7 @@ Report fork-specific issues in [sonicglide/WebToEpub](https://github.com/sonicgl
     <li>Sergii Pravdzivyi</li>
     <li>Sickan90</li>
     <li>snnsnn</li>
+    <li>sonicglide</li>
     <li>Synteresis</li>
     <li>thanhlouis</li>
     <li>Tom Goetz</li>
